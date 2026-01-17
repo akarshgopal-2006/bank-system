@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bank Management System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f6;
+            margin: 0;
+        }
+
+        header {
+            background: #1f3c88;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        nav {
+            background: #ffffff;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #1f3c88;
+        }
+
+        nav button:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            padding: 30px;
+        }
+
+        .section {
+            display: none;
+            background: white;
+            padding: 25px;
+            border-radius: 6px;
+            max-width: 800px;
+            margin: auto;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #1f3c88;
+        }
+
+        input {
+            padding: 8px;
+            margin: 6px 0;
+            width: 100%;
+        }
+
+        button.action {
+            background: #1f3c88;
+            color: white;
+            border: none;
+            padding: 10px;
+            margin-top: 10px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        button.action:hover {
+            background: #162d63;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background: #f0f4ff;
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px;
+            margin-top: 30px;
+            font-size: 14px;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Bank Management System</h1>
+    <p>Flask REST API Based Banking Application</p>
+</header>
+
+<nav>
+    <button onclick="showSection('customer')">Customers</button>
+    <button onclick="showSection('account')">Accounts</button>
+    <button onclick="showSection('transaction')">Transactions</button>
+</nav>
+
+<div class="container">
+
+    <!-- CUSTOMER SECTION -->
+    <div id="customer" class="section active">
+        <h2>Add Customer</h2>
+
+        <input id="cid" placeholder="Customer ID">
+        <input id="cname" placeholder="Customer Name">
+        <input id="address" placeholder="Address">
+        <input id="phone" placeholder="Phone Number">
+
+        <button class="action" onclick="addCustomer()">Add Customer</button>
+
+        <h2>Customer List</h2>
+        <button class="action" onclick="loadCustomers()">Load Customers</button>
+        <table id="customerTable"></table>
+    </div>
+
+    <!-- ACCOUNT SECTION -->
+    <div id="account" class="section">
+        <h2>Create Account</h2>
+
+        <input id="ac_cid" placeholder="Customer ID">
+        <input id="account_no" placeholder="Account Number">
+        <input id="account_type" placeholder="Account Type">
+        <input id="amount" placeholder="Initial Amount">
+        <input id="pin" type="password" placeholder="PIN">
+
+        <button class="action" onclick="createAccount()">Create Account</button>
+
+        <h2>Account List</h2>
+        <button class="action" onclick="loadAccounts()">Load Accounts</button>
+        <table id="accountTable"></table>
+    </div>
+
+    <!-- TRANSACTION SECTION -->
+    <div id="transaction" class="section">
+        <h2>Withdraw Money</h2>
+
+        <input id="w_account" placeholder="Account Number">
+        <input id="w_pin" type="password" placeholder="PIN">
+        <input id="w_amount" placeholder="Amount">
+
+        <button class="action" onclick="withdraw()">Withdraw</button>
+
+        <h2>Deposit Money</h2>
+
+        <input id="d_account" placeholder="Account Number">
+        <input id="d_amount" placeholder="Amount">
+
+        <button class="action" onclick="deposit()">Deposit</button>
+    </div>
+
+</div>
+
+<footer>
+    © Bank Management System | Flask + MySQL
+</footer>
+
+<script>
+const API = "http://localhost:5000/api";
+
+function showSection(id) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+/* CUSTOMER */
+function addCustomer() {
+    fetch(`${API}/customers`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            cid: cid.value,
+            cname: cname.value,
+            address: address.value,
+            phone: phone.value
+        })
+    })
+    .then(r => r.json())
+    .then(d => alert(d.message || d.error));
+}
+
+function loadCustomers() {
+    fetch(`${API}/customers`)
+    .then(r => r.json())
+    .then(d => {
+        let t = "<tr><th>ID</th><th>Name</th><th>Phone</th></tr>";
+        d.data.forEach(c => {
+            t += `<tr><td>${c.cid}</td><td>${c.cname}</td><td>${c.phone}</td></tr>`;
+        });
+        customerTable.innerHTML = t;
+    });
+}
+
+/* ACCOUNT */
+function createAccount() {
+    fetch(`${API}/accounts`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            cid: ac_cid.value,
+            account_no: account_no.value,
+            account_type: account_type.value,
+            amount: amount.value,
+            pin: pin.value
+        })
+    })
+    .then(r => r.json())
+    .then(d => alert(d.message || d.error));
+}
+
+function loadAccounts() {
+    fetch(`${API}/accounts`)
+    .then(r => r.json())
+    .then(d => {
+        let t = "<tr><th>Account No</th><th>Type</th><th>Balance</th></tr>";
+        d.data.forEach(a => {
+            t += `<tr><td>${a.account_no}</td><td>${a.account_type}</td><td>${a.amount}</td></tr>`;
+        });
+        accountTable.innerHTML = t;
+    });
+}
+
+/* TRANSACTIONS */
+function withdraw() {
+    fetch(`${API}/accounts/withdraw`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            account_no: w_account.value,
+            pin: w_pin.value,
+            amount: w_amount.value
+        })
+    })
+    .then(r => r.json())
+    .then(d => alert(d.message || d.error));
+}
+
+function deposit() {s
+    fetch(`${API}/accounts/deposit`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            account_no: d_account.value,
+            amount: d_amount.value
+        })
+    })
+    .then(r => r.json())
+    .then(d => alert(d.message || d.error));
+}
+</script>
+
+</body>
+</html>
+

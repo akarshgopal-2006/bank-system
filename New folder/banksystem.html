@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Bank Management System</title>
+
+<style>
+/* ---------------- BASE STYLES ---------------- */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(120deg, #eef2f6, #dfe9f3);
+    color: #2c3e50;
+}
+
+header {
+    background: linear-gradient(90deg, #0f3460, #1a5d8f);
+    color: white;
+    padding: 25px;
+    text-align: center;
+    animation: slideDown 0.8s ease;
+}
+
+@keyframes slideDown {
+    from { transform: translateY(-30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* ---------------- NAVIGATION ---------------- */
+nav {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    background: white;
+    padding: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+
+nav button {
+    background: none;
+    border: none;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #0f3460;
+    position: relative;
+}
+
+nav button::after {
+    content: "";
+    height: 2px;
+    width: 0;
+    background: #0f3460;
+    position: absolute;
+    left: 0;
+    bottom: -5px;
+    transition: 0.3s;
+}
+
+nav button:hover::after {
+    width: 100%;
+}
+
+/* ---------------- CONTAINER ---------------- */
+.container {
+    padding: 40px;
+}
+
+/* ---------------- CARDS ---------------- */
+.section {
+    display: none;
+    background: white;
+    padding: 30px;
+    max-width: 900px;
+    margin: auto;
+    border-radius: 12px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+    animation: fadeScale 0.5s ease;
+}
+
+.section.active {
+    display: block;
+}
+
+@keyframes fadeScale {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+h2 {
+    margin-top: 0;
+    color: #0f3460;
+}
+
+/* ---------------- FORM ---------------- */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+}
+
+input {
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    transition: 0.3s;
+}
+
+input:focus {
+    border-color: #0f3460;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(15,52,96,0.15);
+}
+
+/* ---------------- BUTTONS ---------------- */
+.action {
+    margin-top: 15px;
+    background: linear-gradient(90deg, #0f3460, #1a5d8f);
+    border: none;
+    color: white;
+    padding: 12px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.action:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(15,52,96,0.3);
+}
+
+/* ---------------- TABLE ---------------- */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    animation: fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+th {
+    background: #f0f4ff;
+}
+
+th, td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+    text-align: center;
+}
+
+tr:hover {
+    background: #f7faff;
+}
+
+/* ---------------- FOOTER ---------------- */
+footer {
+    text-align: center;
+    margin: 40px 0 20px;
+    color: #555;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Bank Management System</h1>
+ 
+</header>
+
+<nav>
+    <button onclick="show('customer')">Customers</button>
+    <button onclick="show('account')">Accounts</button>
+    <button onclick="show('transaction')">Transactions</button>
+</nav>
+
+<div class="container">
+
+    <!-- CUSTOMER -->
+    <div id="customer" class="section active">
+        <h2>Add Customer</h2>
+
+        <div class="form-grid">
+            <input id="cid" placeholder="Customer ID">
+            <input id="cname" placeholder="Customer Name">
+            <input id="address" placeholder="Address">
+            <input id="phone" placeholder="Phone Number">
+        </div>
+
+        <button class="action" onclick="addCustomer()">Add Customer</button>
+
+        <h2>Customer List</h2>
+        <button class="action" onclick="loadCustomers()">Load Customers</button>
+        <table id="customerTable"></table>
+    </div>
+
+    <!-- ACCOUNT -->
+    <div id="account" class="section">
+        <h2>Create Account</h2>
+
+        <div class="form-grid">
+            <input id="ac_cid" placeholder="Customer ID">
+            <input id="account_no" placeholder="Account Number">
+            <input id="account_type" placeholder="Account Type">
+            <input id="amount" placeholder="Initial Amount">
+            <input id="pin" type="password" placeholder="PIN">
+        </div>
+
+        <button class="action" onclick="createAccount()">Create Account</button>
+
+        <h2>Account List</h2>
+        <button class="action" onclick="loadAccounts()">Load Accounts</button>
+        <table id="accountTable"></table>
+    </div>
+
+    <!-- TRANSACTION -->
+    <div id="transaction" class="section">
+        <h2>Withdraw Money</h2>
+
+        <div class="form-grid">
+            <input id="w_account" placeholder="Account Number">
+            <input id="w_pin" type="password" placeholder="PIN">
+            <input id="w_amount" placeholder="Amount">
+        </div>
+
+        <button class="action" onclick="withdraw()">Withdraw</button>
+
+        <h2>Deposit Money</h2>
+
+        <div class="form-grid">
+            <input id="d_account" placeholder="Account Number">
+            <input id="d_amount" placeholder="Amount">
+        </div>
+
+        <button class="action" onclick="deposit()">Deposit</button>
+    </div>
+
+</div>
+
+
+   
+
+
+<script>
+const API = "http://localhost:5000/api";
+
+function show(id) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+/* CUSTOMER */
+function addCustomer() {
+    fetch(`${API}/customers`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            cid: cid.value,
+            cname: cname.value,
+            address: address.value,
+            phone: phone.value
+        })
+    })
+    .then(r => r.json())
+    .then(d => alert(d.message || d.error));
+}
+
+function loadCustomers() {
+    fetch(`${API}/customers`)
+    .then(r => r.json())
+    .then(d => {
+        let t = "<tr><th>ID</th><th>Name</th><th>Phone</th></tr>";
+        d.data.forEach(c => {
+            t += `<tr><td>${c.cid}</td><td>${c.cname}</td><td>${c.phone}</td></tr>`;
+        });
+        customerTable.innerHTML = t;
+    });
+}
+
+/* ACCOUNT */
+function createAccount() {
+    fetch(`${API}/accounts`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            cid: ac_cid.value,
+            account_no: account_no.value,
+            account_type: account_type.value,
+            amount: amount.value,
+            pin: pin.value
+        })
+    })
+    .then(r => r.json())
+    .then(d => alert(d.message || d.error));
+}
+
+function loadAccounts() {
+    fetch(`${API}/accounts`)
+    .then(r => r.json())
+    .then(d => {
+        let t = "<tr><th>Account No</th><th>Type</th><th>Balance</th></tr>";
+        d.data.forEach(a => {
+            t += `<tr><td>${a.account_no}</td><td>${a.account_type}</td><td>${a.amount}</td></tr>`;
+        });
+        accountTable.innerHTML = t;
+    });
+}
+
+/* TRANSACTIONS */
+function withdraw() {
+    fetch(`${API}/accounts/withdraw`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            account_no: w_account.value,
+            pin: w_pin.value,
+            amount: w_amount.value
+        })
+    })
+    .then(r => r.json())
+    .then(d => alert(d.message || d.error));
+}
+
+function deposit() {
+    fetch(`${API}/accounts/deposit`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            account_no: d_account.value,
+            amount: d_amount.value
+        })
+    })
+    .then(r => r.json())
+    .then(d => alert(d.message || d.error));
+}
+</script>
+
+</body>
+</html>
